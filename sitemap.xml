@@ -5,6 +5,10 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://radiosol.world/ru/</loc>
+    <priority>1.0</priority>
+  </url>
+  <url>
     <loc>https://radiosol.world/series.html</loc>
     <priority>0.6</priority>
   </url>
