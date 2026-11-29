@@ -2940,7 +2940,7 @@ function away(a, b){
   const d = Math.hypot(dx, dz);
   let deg = Math.atan2(dx, dz) * 180 / Math.PI;
   if (deg < 0) deg += 360;
-  const pts = ['N','NE','E','SE','S','SW','W','NW'];
+  const pts = 'N, NE, E, SE, S, SW, W, NW'.split(', ');
   return { d, deg, pt: pts[Math.round(deg / 45) % 8] };
 }
 
@@ -3046,7 +3046,7 @@ function refreshNear(){
   // list was affordable when this was a panel with its own scrollbar.
   const rows = pool.map(m => ({ m, ...away(me, m.p) }))
                    .sort((a, b) => a.d - b.d).slice(0, 5);
-  lbl.textContent = nearKind ? `Nearest ${(KINDNAME[nearKind] || nearKind).toLowerCase()}`
+  lbl.textContent = nearKind ? slot('Nearest {n}', (KINDNAME[nearKind] || nearKind).toLowerCase())
                   : wp.length ? 'Your waypoints' : 'Nearest to you';
   // a row is a button. It was an <li> with an onclick, which a mouse cannot
   // tell from a button and a keyboard cannot reach at all.
@@ -5685,7 +5685,7 @@ function hereOpen(cx, cy, ms){
   const el = document.getElementById('spot');
   if (!el || ms.length < 2) return false;
   kindListClose(); closeCopy(); showCard(null);
-  document.getElementById('spoth').textContent = `[Here · ${ms.length}]`;
+  document.getElementById('spoth').textContent = slot('[Here · {n}]', ms.length);
   document.getElementById('spotnear').hidden = true;
   /* THE ANCHOR IS THE MOST PUBLIC THING HERE, not whatever draw order reached
      the hit list first. Ordering by tier puts the district above the thing
@@ -5697,7 +5697,8 @@ function hereOpen(cx, cy, ms){
   ms = anchorFirst(ms);          // ONE ordering, shared with the map
   const a = ms[0];
   document.getElementById('spotxyz').textContent =
-    `X ${Math.round(a.p[0])} · Z ${Math.round(a.p[2])} · one spot`;
+    fillN('X {x} · Z {z} · one spot',
+          {x: Math.round(a.p[0]), z: Math.round(a.p[2])});
   spotItems(el, ms.map(m => ({
     lb: m.n, sub: hereKind(m, a), ic: iconOf(m), layer: layerOf(m),
     go: () => showCard(m),
@@ -5797,9 +5798,15 @@ function rdRender(m){
   // reader of a map wants a line of a small card spent on.
   // What replaced it is blunter about what lifting the cover does, because
   // that is the only question the cover exists to ask.
+  // ONE LITERAL, AND THE SAME ONE THE MARKUP CARRIES. This was two strings
+  // and a plus, which is two fragments and no sentence: untranslatable by
+  // construction, so the Russian build left it in English and overwrote the
+  // correctly translated inline copy with it the moment a card opened. The
+  // markup five thousand lines up already warns that these two must say the
+  // same thing; they had drifted in English as well, which is how one of
+  // them got translated and the other did not.
   document.getElementById('c-rdsay').textContent =
-    "The game's own readout, word for word. If you haven't reached this "
-    + 'probe yet, this tells you what it says before you get there.';
+    "The game's own readout, word for word. If you haven't reached this probe yet, this is what it'll say when you do.";
   wfSeen.has(rdKey(m)) ? rdPaint(m, false) : rdCover();
 }
 function rdCover(){
@@ -5936,7 +5943,7 @@ function wfCover(){
 }
 function wfMount(m, into){
   const img = document.createElement('img');
-  img.alt = 'Waterfall scan of ' + (m.n || 'this tower');
+  img.alt = slot('Waterfall scan of {n}', m.n || 'this tower');
   img.src = m.wfall;
   into.replaceChildren(img);
   return img;
@@ -6055,10 +6062,11 @@ function plates(m, keep){
   box.hidden = !list.length;
   if (!list.length){ img.removeAttribute('src'); ticks.hidden = true; return; }
   img.src = list[plateIx];
-  img.alt = (m.n || '') + (list.length > 1 ? ` — plate ${plateIx + 1}` : '');
+  img.alt = (m.n || '') + (list.length > 1 ? slot(' — plate {n}', plateIx + 1) : '');
   document.getElementById('c-pno').textContent =
-    list.length > 1 ? `plate ${String(plateIx + 1).padStart(2, '0')}/`
-                      + String(list.length).padStart(2, '0') : '';
+    list.length > 1 ? fill2('plate {a}/{b}',
+                            String(plateIx + 1).padStart(2, '0'),
+                            String(list.length).padStart(2, '0')) : '';
   ticks.hidden = list.length < 2;
   if (list.length < 2) return;
   // a tick is the number over a rule, the way the comp draws it — the rule is
@@ -6238,7 +6246,9 @@ function showCard(m){
 
   // zone as a quiet line under the name, not a row in the table
   const zn = document.getElementById('c-zone');
-  zn.textContent = m.zone ? 'zone · ' + m.zone : '';
+  // A LABEL GLUED TO A SEPARATOR IS NOT A STRING. 'zone · ' went into the
+  // held-back pile and shipped as English on every card that has a zone.
+  zn.textContent = m.zone ? slot('zone · {n}', m.zone) : '';
   zn.hidden = !m.zone;
 
   // X / Y / Z as one plate of cells
@@ -6308,7 +6318,7 @@ function showCard(m){
     if (m.hint)
       rows.push(['Where', `${m.hint}` +
         (m.hintDist > 60 ? ` <span style="color:var(--ink-faint)">` +
-          `(marker ${m.hintDist}u away)</span>` : '')]);
+          slot('(marker {n}u away)', m.hintDist) + `</span>` : '')]);
   }
   // The game's own words about the thing you are standing next to, quoted
   // exactly and attributed as the game's. It was in the payload before it was
@@ -6339,12 +6349,15 @@ function showCard(m){
      than as the probe having no record. Absence is stated here like it is
      everywhere else. */
   if (m.k === 'probe' && !m.rd && !m.scan)
-    rows.push(['Reading', '<span style="color:var(--ink-faint)">none wired to '
-      + 'this probe in the game — it reads out nothing here either</span>']);
+    rows.push(['Reading', '<span style="color:var(--ink-faint)">'
+      + 'none wired to this probe in the game — it reads out nothing here either'
+      + '</span>']);
   const scanHeld = (m.scan || m.rd) && m.scanAt && spoiler < m.scanAt;
   if (scanHeld)
-    rows.push(['Reading', '<span style="color:var(--ink-faint)">recorded, and '
-      + 'shown at ' + (TIERNAME[m.scanAt] || '').toLowerCase() + '</span>']);
+    rows.push(['Reading', '<span style="color:var(--ink-faint)">'
+      + slot('recorded, and shown at {n}',
+             (TIERNAME[m.scanAt] || '').toLowerCase())
+      + '</span>']);
   /* 14a — THE CAVEAT IS A TAG NOW. It was three grey lines under the number,
      which is a lot of apparatus for a footnote and pushed the reading itself
      down the card. `≠ table` sits beside the id and carries the whole
@@ -6354,9 +6367,12 @@ function showCard(m){
   if (m.rd && m.rd.id && !scanHeld)
     rows.push(['In game', '<span style="color:var(--ink)">'
       + String(m.rd.id).replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      + '</span><span class="c-neq" title="The number is assigned in play and '
-      + 'the game&#39;s own table disagrees with it, so trust the readings '
-      + 'over the code">&#8800; table</span>']);
+      + '</span><span class="c-neq" title="'
+      // THE TOOLTIP AND THE CHIP, EACH ONE WHOLE LITERAL. Written as three
+      // strings and two pluses, the tooltip was three fragments nobody could
+      // translate, and the chip's word was welded to its &#8800; sign.
+      + 'The number is assigned in play and the game&#39;s own table disagrees with it, so trust the readings over the code'
+      + '">' + '&#8800; table' + '</span>']);
   // the old prose caveat survives for anything that did NOT parse into a panel
   if (m.pnum && m.scan && !scanHeld)
     rows.push(['Designation',
@@ -6419,8 +6435,11 @@ function showCard(m){
         [...seen].map(([w, v]) =>
           `<span class="wk" data-rt="${sysIds(w).join(',')}">${w}</span>`
           + (Math.abs(v.dy) >= 150
-             ? ` <span style="color:var(--ink-faint)">(passes ${Math.abs(v.dy)} u `
-               + `${v.dy < 0 ? 'beneath' : 'above'})</span>` : ''))
+             ? ` <span style="color:var(--ink-faint)">`
+               + fillN('(passes {n} u {dir})',
+                       {n: Math.abs(v.dy),
+                        dir: v.dy < 0 ? 'beneath' : 'above'})
+               + `</span>` : ''))
          .join('<br>')]);
     /* WHAT THIS WALK JOINS UNDERGROUND. Without it the three sphere vent
        entrances read as three unrelated holes in the ground, when they are
@@ -6444,7 +6463,7 @@ function showCard(m){
      says 144, and the world wins. The destination goes through _destLink, so
      it is a tier-gated link like every other named place on a card. */
   if (m.state === 'open' && m.drop && m.leads)
-    rows.push(['Drop', `${m.drop} down &rarr; ${_destLink(m.leads)}`]);
+    rows.push(['Drop', fill2('{a} down &rarr; {b}', m.drop, _destLink(m.leads))]);
 
   /* What the NEW tag on the token means, said plainly. The honest claim is
      about OUR RECORD, not about the game: we can see that this object was not
@@ -6777,7 +6796,7 @@ document.getElementById('b-route').onclick = () => {
   if (markOf(pinned) === 'wp'){
     setMark(pinned, null);
     showCard(pinned);                 // redress the row for the new state
-    flash(`Waypoint cleared from ${pinned.n}.`);
+    flash(slot('Waypoint cleared from {n}.', pinned.n));
     return;
   }
   if (!me) return;
@@ -6788,7 +6807,8 @@ document.getElementById('b-route').onclick = () => {
   // that keeps every unwalked tunnel dashed and empty.
   setMark(pinned, 'wp');
   const a = away(me, pinned.p);        // the measurement this map already does
-  flash(`Waypoint on ${pinned.n} — ${Math.round(a.d)} u ${a.pt} of you.`);
+  flash(fillN('Waypoint on {n} — {d} u {pt} of you.',
+                        {n: pinned.n, d: Math.round(a.d), pt: a.pt}));
   // redress the row, exactly as the clear branch does: setMark redraws the
   // MAP but knows nothing about the card, so the button kept offering to do
   // the thing it had just done
@@ -7133,8 +7153,8 @@ function placeMe(x, y, z, how){
   if (!inWorld(x, z)){
     flash(how === 'the dock'
       ? 'No ground there, so the spider goes back.'
-      : `X ${Math.round(x)} · Z ${Math.round(z)} is outside the surveyed ` +
-        `ground — check the reading.`);
+      : fill2('X {a} · Z {b} is outside the surveyed ground — check the reading.',
+              Math.round(x), Math.round(z)));
     SEG.forEach(el => el.classList.add('bad'));
     return false;
   }
@@ -7149,7 +7169,8 @@ function placeMe(x, y, z, how){
   arriveAt(x, z, Math.max(view.s, 0.09));
   try { localStorage.setItem(LSME, JSON.stringify(me)); } catch (e) {}
   fillSeg(); refreshNear(); dockLabel();
-  posnote.innerHTML = `Marked at X <b>${Math.round(x)}</b> · Z <b>${Math.round(z)}</b>` +
+  posnote.innerHTML = fill2('Marked at X {a} · Z {b}',
+      `<b>${Math.round(x)}</b>`, `<b>${Math.round(z)}</b>`) +
     (y ? ` · Y <b>${Math.round(y)}</b>` : '') + (how ? ` <span style="color:var(--ink-faint)">(${how})</span>` : '');
   // a spider card left open was describing the old spot and pointing at it
   // from the wrong side of the screen, so it follows the move
@@ -7463,9 +7484,7 @@ function clearMe(){
   me = null; try { localStorage.removeItem(LSME); } catch (e) {}
   spotClose();
   armPosSet(false); fillSeg(); refreshNear(); dockLabel();
-  posnote.innerHTML = 'Type the ranging numbers — X and Z are enough — or ' +
-    'paste the whole readout into any box. <b>From map</b>: click where ' +
-    'you are standing.';
+  posnote.innerHTML = 'Type the ranging numbers — X and Z are enough — or paste the whole readout into any box. <b>From map</b>: click where you are standing.';
   draw();
 }
 document.getElementById('c-rdshow').onclick = () => {
@@ -7591,6 +7610,11 @@ const slot = (s, n) => s.replace(/\{n\}/, n);
    you are on. It was two template literals joined, which is two fragments
    and no sentence, so neither half could be given to a translator. */
 const fill2 = (s, a, b) => s.replace(/\{a\}/, a).replace(/\{b\}/, b);
+/* Named slots, for the sentences with more than two pieces. Every string
+   below used to be two or three literals and a plus, which is why a check
+   that looked for whole sentences found none of them and the Russian page
+   carried twenty-five of these in English. */
+const fillN = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');
 
 function countAtTier(t){
   // mirrors visible() with the tier substituted, so the total the dialog
@@ -7639,13 +7663,14 @@ function requestSpoiler(lvl){
 
   m.classList.toggle('endgame', endgame);
   m.querySelector('.mkind span').textContent =
-    endgame ? '[!endgame! · T4 all]' : `[spoiler gate · T${lvl} ${TIERNAME[lvl]}]`;
+    endgame ? '[!endgame! · T4 all]' : fillN('[spoiler gate · T{lvl} {tier}]', {lvl: lvl, tier: TIERNAME[lvl]});
   document.getElementById('spoilmh').textContent = 'Show more of the map?';
   // The endgame tier does not get a shopping list. Counting what the ending
   // contains would itself be a measurement of the ending.
   document.getElementById('spoilmbody').textContent = endgame
     ? "All shows the endgame. Only open it if you've finished, or you don't mind knowing."
-    : `Raising to ${TIERNAME[lvl]} adds ${delta} marks to the map, of these kinds:`;
+    : fillN('Raising to {tier} adds {n} marks to the map, of these kinds:',
+            {tier: TIERNAME[lvl], n: delta});
 
   const ul = document.getElementById('spoiladds');
   const rows = endgame ? [] : addsBetween(spoiler, lvl);
@@ -7806,7 +7831,7 @@ function applySpoiler(lvl){
     document.getElementById('t-rob').textContent = `${s.robotsLeft}`;
     if (s.robotsGated)
       document.getElementById('t-rob-l').textContent =
-        `machines left · ${s.robotsGated} gated`;
+        slot('machines left · {n} gated', s.robotsGated);
     document.getElementById('out').innerHTML =
       s.outstanding.map(k => `<li>${k}</li>`).join('') ||
       '<li style="color:var(--server)">nothing left, all collected</li>';
@@ -7820,7 +7845,8 @@ function applySpoiler(lvl){
   if (!me && DATA.me){
     me = DATA.me;
     posnote.innerHTML =
-      `Marked at X <b>${me[0]}</b> · Z <b>${me[2]}</b> · Y <b>${me[1]}</b>` +
+      fill2('Marked at X {a} · Z {b}', `<b>${me[0]}</b>`, `<b>${me[2]}</b>`) +
+      slot(' · Y {n}', `<b>${me[1]}</b>`) +
       ` <span style="color:var(--ink-faint)">(from the last HUD reading)</span>`;
   }
   if (me) fillSeg();   // restored position shows in the boxes, ready to edit
