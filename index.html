@@ -754,10 +754,15 @@
                   border-bottom:1px solid var(--rule); min-width:0}
   .rd .rdgrid div:nth-child(3n){border-right:0}
   .rd .rdgrid div:nth-child(n+4){border-bottom:0}
+  /* TWO LINES, NOT AN ELLIPSIS. These labels are the GAME'S words, carried
+     through in its own Russian, and «Ионизирующее излучение» does not fit a
+     109px cell on one line — it was being cut to «Ионизирующее изл…». We do
+     not get to abbreviate their text to make it fit, so the cell wraps. */
   .rd .rdgrid i{display:block; font-style:normal;
                 font:400 6.5px/1.4 var(--font-data); letter-spacing:.06em;
                 text-transform:uppercase; color:var(--ink-faint);
-                overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+                overflow:hidden; display:-webkit-box; -webkit-line-clamp:2;
+                -webkit-box-orient:vertical}
   .rd .rdgrid p{margin:4px 0 0; display:flex; align-items:baseline; gap:4px;
                 flex-wrap:wrap}
   .rd .rdgrid p b{font-size:14px; font-weight:400;
@@ -1088,7 +1093,17 @@
     box-shadow:0 6px 26px var(--shadow); border-radius:2px;
     display:none;
   }
-  .card.on{display:flex; flex-direction:column}
+  /* A CARD MAY NOT GROW PAST THE STAGE. It had no height cap at all, so a
+     tall readings panel simply ran off the bottom: placeAt clamps the top to
+     18 and then there is nowhere for the rest to go, and the probe's own
+     words for it are "the bottom is unreachable". English sat at 806px in an
+     839px stage — inside by 33px, which is one longer readout from the same
+     fault — and the Russian build, whose readouts are the game's own longer
+     Russian, came out 861 and went over. Capping to the stage and scrolling
+     the body fixes it for any language and any future reading. The phone
+     rule below sets max-height:none and keeps the sheet behaviour. */
+  .card.on{display:flex; flex-direction:column; max-height:calc(100% - 30px)}
+  .card.on .cbody{overflow-y:auto; min-height:0}
   /* 18b — the handle. Drawn above 600px too, just never shown: a rule that
      only exists inside a media query is a rule nobody finds when they are
      reading the card's own styles. */
