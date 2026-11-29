@@ -384,6 +384,7 @@
     background:color-mix(in srgb,var(--panel) 92%,transparent); color:var(--ink-dim);
     border:1px solid var(--rule); border-radius:2px; width:30px; height:30px;
   }
+  .tools a.ico.wide{width:auto; padding:0 10px; font-size:11px}
   .tools a.ico:hover{color:var(--amber); border-color:var(--amber-dim)}
   .tools a.ico:focus-visible{outline:2px solid var(--amber); outline-offset:1px}
   .tools a.ico svg{width:17px; height:17px; display:block}
@@ -1750,6 +1751,15 @@
       <button id="fit" class="wide" title="Вписать в экран">ВПИСАТЬ</button>
       <button id="theme" class="wide" title="Светлая или тёмная тема">◐</button>
       <button id="fhelp" title="Как работает эта карта" aria-label="Как работает эта карта">?</button>
+      <!-- THE OTHER LANGUAGE, as a real link. A reader who lands on the
+           English map has no other way to discover the Russian one, and a
+           crawler following it is the point of having two URLs at all.
+           Labelled in the language it goes TO, so the person who needs it
+           is the person who can read it.
+           The href is rewritten for the Russian build, which swaps the
+           target, the label and the hreflang together. -->
+      <a id="lang" class="ico wide" href="/" hreflang="en" lang="en"
+         title="View this map in English">ENG</a>
       <!-- the workbench drawer's handle, personal build only: the public map
            has no workbench to open, so it simply never appears -->
       <button id="railtab" hidden title="Workbench (`)"
@@ -3738,7 +3748,25 @@ function syncHash(){
     const h = sl ? '#' + sl
       : `#${Math.round(view.x)},${Math.round(view.z)},${view.s.toFixed(4)}`;
     if (h !== location.hash) history.replaceState(null, '', h);
+    langHash(h);
   }, 420);
+}
+
+/* THE LANGUAGE LINK KEEPS YOUR PLACE. Switching language should not throw
+   away the pin or the view, and a bare href would: the fragment carries
+   both. It cannot listen for hashchange, because the line above uses
+   replaceState and that fires nothing, so the link is updated from the one
+   place that knows the hash has moved.
+
+   The href keeps working with JavaScript off — it simply arrives at the
+   other map's default view, which is the right fallback and is also what a
+   crawler follows. */
+let langBase = null;
+function langHash(h){
+  const a = document.getElementById('lang');
+  if (!a) return;
+  if (langBase === null) langBase = a.getAttribute('href');
+  a.href = langBase + (h && h !== '#' ? h : '');
 }
 
 /* And the other direction: a hash typed, pasted or arrived at by back/forward.
