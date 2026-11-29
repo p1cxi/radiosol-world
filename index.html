@@ -4399,7 +4399,7 @@ function draw(){
         // the reading, on the line's own midpoint, over its own soot
         if (!focus) continue;
         const tx = (mx + p.x) / 2, ty = (my + p.y) / 2;
-        const lb = `${Math.round(a.d)} u ${a.pt}`;
+        const lb = fill2('{a} u {b}', Math.round(a.d), a.pt);
         ctx.save();
         ctx.font = '9px Silkscreen,ui-monospace,monospace';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
