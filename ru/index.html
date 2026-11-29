@@ -4379,7 +4379,7 @@ function draw(){
         // the reading, on the line's own midpoint, over its own soot
         if (!focus) continue;
         const tx = (mx + p.x) / 2, ty = (my + p.y) / 2;
-        const lb = fill2('{a} u {b}', Math.round(a.d), a.pt);
+        const lb = fill2('{a} ед. {b}', Math.round(a.d), a.pt);
         ctx.save();
         ctx.font = '9px Silkscreen,ui-monospace,monospace';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -6042,7 +6042,7 @@ function plates(m, keep){
   box.hidden = !list.length;
   if (!list.length){ img.removeAttribute('src'); ticks.hidden = true; return; }
   img.src = list[plateIx];
-  img.alt = (m.n || '') + (list.length > 1 ? slot(' — plate {n}', plateIx + 1) : '');
+  img.alt = (m.n || '') + (list.length > 1 ? slot(' — лист {n}', plateIx + 1) : '');
   document.getElementById('c-pno').textContent =
     list.length > 1 ? fill2('лист {a}/{b}',
                             String(plateIx + 1).padStart(2, '0'),
@@ -6418,7 +6418,7 @@ function showCard(m){
              ? ` <span style="color:var(--ink-faint)">`
                + fillN('(проходит в {n} ед. {dir})',
                        {n: Math.abs(v.dy),
-                        dir: v.dy < 0 ? 'beneath' : 'above'})
+                        dir: v.dy < 0 ? 'ниже' : 'выше'})
                + `</span>` : ''))
          .join('<br>')]);
     /* WHAT THIS WALK JOINS UNDERGROUND. Without it the three sphere vent
