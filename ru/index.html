@@ -1546,8 +1546,14 @@
     .tools button{width:44px; height:44px; font-size:15px}
     .tools button.wide{width:44px; font-size:10px}
     /* the two links are not map tools and do not earn a thumb position; the
-       help sheet already explains the map and now carries them */
-    .tools a.ico{display:none}
+       help sheet already explains the map and now carries them.
+       THE LANGUAGE SWITCH IS NOT ONE OF THOSE LINKS. It was written as an
+       a.ico to inherit the toolbar's look and inherited this with it, so it
+       vanished on every phone — and a phone is where most of the Russian
+       traffic arrives. It is the only way a reader on / discovers /ru/ at
+       all, which makes it a map tool in the one sense that matters here. */
+    .tools a.ico:not(#lang){display:none}
+    #lang{height:44px; padding:0 12px; font-size:12px}
     /* The dock's label is ~150px of a 390px screen, and it was what the
        nearest-list was actually colliding with — not the 42px spider. The
        spider explains itself the moment you touch it; the label is a desktop
@@ -2213,8 +2219,8 @@ const DATA = {"cells":[-3719,5249,4,0,-3457,5249,11,0,-3206,5249,10,0,-3719,4998
 // resolve each kind's CSS variable, and SPOIL keys off the same ids. Deleting it
 // takes the palette with it.
 const LAYERS = [
-  {id:'site',    nm:'Объекты из реестра', col:'--amber',     grp:'Surface'},
-  {id:'custom',  nm:'Интересные места', col:'--wp',      grp:'Surface'},
+  {id:'site',    nm:'Объекты из реестра', col:'--amber',     grp:'Поверхность'},
+  {id:'custom',  nm:'Интересные места', col:'--wp',      grp:'Поверхность'},
   /* ROUND NINETEEN 19c — ground features get their OWN token rather than
      borrowing --ink-dim, which the tool row, the legend and half the chrome
      also wear. The silent mast measured 1.98:1 against the terrain in dark,
@@ -2225,10 +2231,10 @@ const LAYERS = [
      Dark lifts to #B8B09C, their value. Light measured 4.22:1 already and is
      left exactly as it was — changing both would have been tidier and would
      have dimmed a theme that was fine. */
-  {id:'feature', nm:'Объекты местности', col:'--feature',    grp:'Surface'},
-  {id:'hazard',  nm:'Hazards', col:'--hazard',         grp:'Surface'},
-  {id:'anomaly', nm:'Входы в тоннели', col:'--anomaly',   grp:'Underground'},
-  {id:'collector', nm:'Входы в коллектор', col:'--collector', grp:'Underground'},
+  {id:'feature', nm:'Объекты местности', col:'--feature',    grp:'Поверхность'},
+  {id:'hazard',  nm:'Опасности', col:'--hazard',         grp:'Поверхность'},
+  {id:'anomaly', nm:'Входы в тоннели', col:'--anomaly',   grp:'Под землёй'},
+  {id:'collector', nm:'Входы в коллектор', col:'--collector', grp:'Под землёй'},
   /* THE ROW THAT WAS MISSING. The dust shelters shipped with marks, a glyph
      and a tier, and no layer — so layerOf() returned 'shelter', css had no
      such key, and colOf() handed the glyph `undefined`. Canvas does not throw
@@ -2241,21 +2247,21 @@ const LAYERS = [
      --shelter is PROVISIONAL and belongs in the round 27 ask alongside the
      interim glyph: blue because nothing else here is, and because a shelter
      reads as somewhere safe rather than somewhere hazardous. */
-  {id:'shelter', nm:'Shelters', col:'--shelter',     grp:'Surface'},
-  {id:'server',  nm:'Servers', col:'--server',             grp:'Underground'},
-  {id:'robot0',  nm:'Not scanned', col:'--hot',            grp:'Machines'},
-  {id:'robotG',  nm:'Gated (endgame)', col:'--gated',      grp:'Machines'},
-  {id:'robot1',  nm:'Done or empty', col:'--ink-faint',    grp:'Machines'},
-  {id:'probe',   nm:'Зонды «Калипсо»', col:'--probe',       grp:'Field'},
-  {id:'ant',     nm:'Antenna switches', col:'--probe',     grp:'Field'},
+  {id:'shelter', nm:'Убежища', col:'--shelter',     grp:'Поверхность'},
+  {id:'server',  nm:'Серверы', col:'--server',             grp:'Под землёй'},
+  {id:'robot0',  nm:'Not scanned', col:'--hot',            grp:'Машины'},
+  {id:'robotG',  nm:'Gated (endgame)', col:'--gated',      grp:'Машины'},
+  {id:'robot1',  nm:'Done or empty', col:'--ink-faint',    grp:'Машины'},
+  {id:'probe',   nm:'Зонды «Калипсо»', col:'--probe',       grp:'Полевые приборы'},
+  {id:'ant',     nm:'Antenna switches', col:'--probe',     grp:'Полевые приборы'},
   // LICHEN, NOT THE SERVER COLOUR. This read `col:'--server'` — not a hue
   // that happened to resemble the server's, the SAME VARIABLE — so a document
   // site and a server were the same colour by construction, and the only
   // thing that could have told them apart at token size was a glyph that had
   // never been drawn. Round seventeen draws the glyph and proposes the hue;
   // both halves are needed, which is why they land together.
-  {id:'doc',     nm:'Места с записями', col:'--doc',          grp:'Underground'},
-  {id:'aerial',  nm:'Аэросъёмка', col:'--ink-dim',      grp:'Base'},
+  {id:'doc',     nm:'Места с записями', col:'--doc',          grp:'Под землёй'},
+  {id:'aerial',  nm:'Аэросъёмка', col:'--ink-dim',      grp:'Основа'},
 ];
 // ---- the mark system (design round two, 13.10) -----------------------------
 // Colour stopped being able to carry meaning the moment the ground became
@@ -2703,7 +2709,7 @@ const KINDNAME = {site:'Объект из реестра', robot:'Машина',
                   server:'Сервер', anomaly:'Аномалия воздушных потоков', popup:'Proximity note', ant:'Радиовышка',
                   collector:'Вход в коллектор', antenna:'Антенная мачта', chimney:'Дымовая труба',
                   shelter:'Убежище',
-                  hazard:'Hazard'};
+                  hazard:'Опасность'};
 
 // PUBLIC build: the payload carries pub:1 and simply lacks the personal
 // fields (save stats, presets, baked position). Everything here keys
@@ -2716,7 +2722,7 @@ if (PUB){
   for (let i = LAYERS.length - 1; i >= 0; i--)
     if (LAYERS[i].id === 'robot1') LAYERS.splice(i, 1);
   for (const l of LAYERS){
-    if (l.id === 'robot0') l.nm = 'Machines';
+    if (l.id === 'robot0') l.nm = 'Машины';
     if (l.id === 'robotG') l.nm = 'Машины (закрытые)';
     if (l.id === 'ant')    l.nm = 'Радиовышки';
   }
@@ -4558,13 +4564,13 @@ function sheetLabel(){
     const t = (dt.textContent || '').trim();
     if (t && !parts.includes(t)) parts.push(t);
   }
-  for (const [id, word] of [['c-rec', 'Record'], ['c-scan', 'Scan'],
-                            ['c-wf', 'Waterfall'], ['c-rd', 'Показание']]){
+  for (const [id, word] of [['c-rec', 'Запись'], ['c-scan', 'Скан'],
+                            ['c-wf', 'Водопад'], ['c-rd', 'Показание']]){
     const n = document.getElementById(id);
     if (n && !n.hidden && (n.textContent || '').trim() && !parts.includes(word))
       parts.push(word);
   }
-  if (card.querySelector('.plates img[src]')) parts.push('Photo');
+  if (card.querySelector('.plates img[src]')) parts.push('Фото');
   el.textContent = parts.slice(0, 3).join(' · ').toUpperCase();
 }
 
@@ -5231,7 +5237,7 @@ if (document.getElementById('fcopylink')){
         // requestSpoiler, never applySpoiler: raising a tier from the search
         // box has to meet the same warning as raising it from the strip, or
         // the search becomes a way around the gate
-        a.push({lb: `Show ${n.toLowerCase()}`, hint: 'уровень спойлеров',
+        a.push({lb: slot('Показать {n}', n.toLowerCase()), hint: 'уровень спойлеров',
                 go: () => requestSpoiler(t)});
     if (me){
       a.push({lb: 'Убрать моего паука', hint: 'position',
@@ -5670,7 +5676,8 @@ function hereKind(m, anchor){
   if (base.toLowerCase() === (m.n || '').toLowerCase().trim()) base = '';
   if (m === anchor) return base;
   const d = Math.hypot(m.p[0] - anchor.p[0], m.p[2] - anchor.p[2]);
-  const away = `${d < 10 ? d.toFixed(1) : Math.round(d)} u away`;
+  const away = slot('{n} ед. отсюда',
+                    d < 10 ? d.toFixed(1) : Math.round(d));
   return base ? `${base} · ${away}` : away;
 }
 /* [HERE · n] — the third header on the [THIS SPOT] frame, which is the
@@ -6112,7 +6119,7 @@ function recEntry(m){
     const ex = f.match(/\.([a-z0-9]{2,4})$/i);
     const row = document.createElement('span'); row.className = 'row';
     const i = document.createElement('i');
-    i.textContent = ex ? ex[1].toUpperCase() : 'FILE';
+    i.textContent = ex ? ex[1].toUpperCase() : 'ФАЙЛ';
     const wrap = document.createElement('span');
     const b = document.createElement('b');
     b.textContent = f;
@@ -6137,7 +6144,7 @@ function recEntry(m){
     out.push(ml);
     for (const name of mods){
       const row = document.createElement('span'); row.className = 'row';
-      const i = document.createElement('i'); i.textContent = 'MOD';
+      const i = document.createElement('i'); i.textContent = 'МОД';
       const wrap = document.createElement('span');
       const b = document.createElement('b'); b.textContent = name;
       wrap.append(b);
@@ -6248,7 +6255,7 @@ function showCard(m){
 
   // X / Y / Z as one plate of cells
   document.getElementById('c-coords').replaceChildren(
-    ...[['x', m.p[0]], ['y · height', m.p[1]], ['z', m.p[2]]].map(([lb, v]) => {
+    ...[['x', m.p[0]], ['y · высота', m.p[1]], ['z', m.p[2]]].map(([lb, v]) => {
       const d = document.createElement('div');
       const i = document.createElement('i'); i.textContent = lb;
       const b = document.createElement('b'); b.textContent = v;
@@ -6263,7 +6270,7 @@ function showCard(m){
   // door the game lists as both an entrance and an air anomaly, and an air
   // anomaly is what people actually look for when hunting entrances — showing
   // one marker should not cost that.
-  if (m.also) rows.push(['Also', m.also]);
+  if (m.also) rows.push(['Также', m.also]);
   /* ROUND EIGHTEEN 18c — ALSO HERE, the half of the answer the list cannot
      give. A shared link opens a card directly and never passes through
      [HERE · n], so the card itself has to say what it is standing on, or the
@@ -6308,10 +6315,10 @@ function showCard(m){
       // view, unlike the Python ones. Rewriting the pill while leaving the
       // old phrasing quoted in the comment beside it published the exact
       // thing the change existed to withhold.
-      rows.push(['Access', '<span class="pill" style="color:var(--gated)">внутри сферы</span>']);
-    if (m.why) rows.push(['Note', m.why]);
+      rows.push(['Доступ', '<span class="pill" style="color:var(--gated)">внутри сферы</span>']);
+    if (m.why) rows.push(['Примечание', m.why]);
     if (m.hint)
-      rows.push(['Where', `${m.hint}` +
+      rows.push(['Где', `${m.hint}` +
         (m.hintDist > 60 ? ` <span style="color:var(--ink-faint)">` +
           slot('(метка в {n} ед. отсюда)', m.hintDist) + `</span>` : '')]);
   }
@@ -6370,7 +6377,7 @@ function showCard(m){
       + '">' + '&#8800; таблица' + '</span>']);
   // the old prose caveat survives for anything that did NOT parse into a panel
   if (m.pnum && m.scan && !scanHeld)
-    rows.push(['Designation',
+    rows.push(['Обозначение',
       '<span style="color:var(--ink-faint)">номер ниже присваивается во время игры, и собственная таблица игры с ним расходится — считай фактом показания, а не код</span>']);
   if (m.scan && !scanHeld)
     // '@' is the game's own line-break marker. scan_text.json had it
@@ -6426,7 +6433,7 @@ function showCard(m){
         (a, t, i) => (t && fam.has(t.n) ? a.concat(i) : a), []);
     };
     if (seen.size)
-      rows.push([seen.size > 1 ? 'Walks' : 'Walk',
+      rows.push([seen.size > 1 ? 'Маршруты' : 'Маршрут',
         [...seen].map(([w, v]) =>
           `<span class="wk" data-rt="${sysIds(w).join(',')}">${w}</span>`
           + (Math.abs(v.dy) >= 150
@@ -6448,7 +6455,7 @@ function showCard(m){
       (t && t.cv || []).forEach(o => { if (!seen.has(o)) cvn.add(o); });
     });
     if (cvn.size)
-      rows.push(['Converges', [...cvn].sort().map(o =>
+      rows.push(['Сходится с', [...cvn].sort().map(o =>
         `<span class="wk" data-rt="${sysIds(o).join(',')}">${o}</span>`)
         .join('<br>')]);
   }
@@ -6467,7 +6474,7 @@ function showCard(m){
      had not looked. The wording has to carry that, because the map has
      already once reported a thing as new that had simply never been drawn. */
   if (m.new)
-    rows.push(['Survey', 'впервые появилось в нашем последнем проходе по файлам игры <span style="color:var(--ink-faint)">(в сборке, которую мы снимали до неё, его не было)</span>']);
+    rows.push(['Появилось', 'впервые появилось в нашем последнем проходе по файлам игры <span style="color:var(--ink-faint)">(в сборке, которую мы снимали до неё, его не было)</span>']);
 
   // and what the walk out of this entrance actually reached
   if (m.k === 'anomaly')

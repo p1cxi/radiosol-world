@@ -1546,8 +1546,14 @@
     .tools button{width:44px; height:44px; font-size:15px}
     .tools button.wide{width:44px; font-size:10px}
     /* the two links are not map tools and do not earn a thumb position; the
-       help sheet already explains the map and now carries them */
-    .tools a.ico{display:none}
+       help sheet already explains the map and now carries them.
+       THE LANGUAGE SWITCH IS NOT ONE OF THOSE LINKS. It was written as an
+       a.ico to inherit the toolbar's look and inherited this with it, so it
+       vanished on every phone — and a phone is where most of the Russian
+       traffic arrives. It is the only way a reader on / discovers /ru/ at
+       all, which makes it a map tool in the one sense that matters here. */
+    .tools a.ico:not(#lang){display:none}
+    #lang{height:44px; padding:0 12px; font-size:12px}
     /* The dock's label is ~150px of a 390px screen, and it was what the
        nearest-list was actually colliding with — not the 42px spider. The
        spider explains itself the moment you touch it; the label is a desktop
@@ -5251,7 +5257,7 @@ if (document.getElementById('fcopylink')){
         // requestSpoiler, never applySpoiler: raising a tier from the search
         // box has to meet the same warning as raising it from the strip, or
         // the search becomes a way around the gate
-        a.push({lb: `Show ${n.toLowerCase()}`, hint: 'spoiler tier',
+        a.push({lb: slot('Show {n}', n.toLowerCase()), hint: 'spoiler tier',
                 go: () => requestSpoiler(t)});
     if (me){
       a.push({lb: 'Put my spider away', hint: 'position',
@@ -5690,7 +5696,8 @@ function hereKind(m, anchor){
   if (base.toLowerCase() === (m.n || '').toLowerCase().trim()) base = '';
   if (m === anchor) return base;
   const d = Math.hypot(m.p[0] - anchor.p[0], m.p[2] - anchor.p[2]);
-  const away = `${d < 10 ? d.toFixed(1) : Math.round(d)} u away`;
+  const away = slot('{n} u away',
+                    d < 10 ? d.toFixed(1) : Math.round(d));
   return base ? `${base} · ${away}` : away;
 }
 /* [HERE · n] — the third header on the [THIS SPOT] frame, which is the
